@@ -1,251 +1,159 @@
-<!DOCTYPE html>
-<html lang="id" class="scroll-smooth">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    @vite('resources/css/app.css')
-    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
-    <title>Dashboard - Monitoring Keuangan</title>
-</head>
-<body class="bg-gradient-to-br from-gray-900 via-gray-800 to-gray-900 text-gray-100">
+@extends('layouts.app')
 
-@include('components.navbar')
+@section('title', 'Dashboard - MonitoringKeuangan')
 
-<!-- Hero Section -->
-<div class="relative overflow-hidden pt-8">
-    <div class="absolute inset-0 overflow-hidden">
-        <div class="absolute -top-40 -right-40 h-80 w-80 rounded-full bg-blue-500 opacity-5 blur-3xl"></div>
-        <div class="absolute -bottom-40 -left-40 h-80 w-80 rounded-full bg-indigo-500 opacity-5 blur-3xl"></div>
-    </div>
+@section('content')
+@php
+    $changeText = function (?float $change) {
+        return $change === null
+            ? 'Belum ada data bulan lalu'
+            : ($change >= 0 ? '+' : '') . number_format($change, 1, ',', '.') . '% dari bulan lalu';
+    };
+    // $goodWhenPositive = true untuk pemasukan/saldo, false untuk pengeluaran.
+    $changeClass = function (?float $change, bool $goodWhenPositive = true) {
+        if ($change === null) {
+            return 'text-muted';
+        }
+        $good = $goodWhenPositive ? $change >= 0 : $change < 0;
+        return $good ? 'text-cash' : 'text-expense';
+    };
+@endphp
 
-    <div class="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12">
-        <div class="max-w-3xl">
-            <h1 class="text-4xl sm:text-5xl font-bold tracking-tight mb-4">
-                <span class="bg-gradient-to-r from-blue-400 to-indigo-500 bg-clip-text text-transparent">Dashboard Monitoring</span>
-                <br>
-                <span class="text-white">Keuangan Bisnis Anda</span>
+<div class="mx-auto max-w-6xl space-y-6 px-4 py-8 sm:px-6 sm:py-10">
+
+    <!-- Pembuka: saldo bulan ini -->
+    <div class="flex flex-wrap items-end justify-between gap-4">
+        <div>
+            <h1>
+                <span class="block text-sm font-medium text-muted">Saldo bersih bulan ini</span>
+                <span class="mt-1 block text-4xl font-extrabold tracking-tight text-ink tabular-nums sm:text-5xl">Rp {{ number_format($balance, 0, ',', '.') }}</span>
             </h1>
-            <p class="text-lg text-gray-400 mb-8">Pantau dan kelola seluruh aspek keuangan perusahaan Anda dengan dashboard yang intuitif dan real-time.</p>
-            <div class="flex flex-col sm:flex-row gap-4">
-                <a href="{{ route('transactions.index') }}" class="px-6 py-3 bg-gradient-to-r from-blue-500 to-indigo-600 text-white font-semibold rounded-lg hover:shadow-lg hover:shadow-blue-500/50 transition-all text-center">
-                    Kelola Transaksi
-                </a>
-                <a href="{{ route('reports.index') }}" class="px-6 py-3 border border-gray-600 text-gray-300 font-semibold rounded-lg hover:border-gray-400 hover:text-white transition-all text-center">
-                    Lihat Laporan
-                </a>
-            </div>
+            <p class="mt-2 text-sm font-medium {{ $changeClass($balanceChange) }}">{{ $changeText($balanceChange) }}</p>
         </div>
+        <a href="{{ route('transactions.index') }}" class="rounded-lg bg-cash px-5 py-3 text-sm font-semibold text-cash-ink hover:bg-cash-hover">Catat transaksi</a>
     </div>
-</div>
 
-<!-- Stats Section -->
-<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12">
-    <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
-        <!-- Card 1 -->
-        <div class="group relative overflow-hidden rounded-xl bg-gradient-to-br from-gray-800 to-gray-900 border border-gray-700 hover:border-blue-500/50 p-6 transition-all hover:shadow-lg hover:shadow-blue-500/10">
-            <div class="absolute inset-0 bg-gradient-to-r from-blue-500/5 to-indigo-500/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
-            <div class="relative">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-sm font-medium text-gray-400">Total Pendapatan</h3>
-                    <div class="h-10 w-10 rounded-lg bg-blue-500/20 flex items-center justify-center">
-                        <svg class="h-6 w-6 text-blue-500" fill="currentColor" viewBox="0 0 20 20">
-                            <path d="M8.16 2.75a.75.75 0 00-1.32 0l-.478 1.435a.75.75 0 01-.562.562l-1.435.478a.75.75 0 000 1.32l1.435.478c.261.087.461.287.562.562l.478 1.435a.75.75 0 001.32 0l.478-1.435c.087-.261.287-.461.562-.562l1.435-.478a.75.75 0 000-1.32l-1.435-.478a.75.75 0 01-.562-.562l-.478-1.435z"/>
-                        </svg>
+    <!-- Ringkasan bulan ini -->
+    <section aria-label="Ringkasan bulan ini" class="rounded-xl border border-hairline bg-surface">
+        <dl class="grid grid-cols-1 divide-y divide-hairline sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+            <div class="p-5">
+                <dt class="text-sm font-medium text-muted">Pemasukan</dt>
+                <dd class="mt-1 text-2xl font-bold tabular-nums text-cash">+ Rp {{ number_format($totalIncome, 0, ',', '.') }}</dd>
+                <p class="mt-1 text-xs font-medium {{ $changeClass($incomeChange) }}">{{ $changeText($incomeChange) }}</p>
+            </div>
+            <div class="p-5">
+                <dt class="text-sm font-medium text-muted">Pengeluaran</dt>
+                <dd class="mt-1 text-2xl font-bold tabular-nums text-expense">- Rp {{ number_format($totalExpense, 0, ',', '.') }}</dd>
+                <p class="mt-1 text-xs font-medium {{ $changeClass($expenseChange, false) }}">{{ $changeText($expenseChange) }}</p>
+            </div>
+            <div class="p-5">
+                <dt class="text-sm font-medium text-muted">Margin laba</dt>
+                <dd class="mt-1 text-2xl font-bold tabular-nums text-ink">{{ number_format($margin, 1, ',', '.') }}%</dd>
+                <p class="mt-1 text-xs text-muted">dari pemasukan bulan ini</p>
+            </div>
+        </dl>
+    </section>
+    <p class="-mt-3 text-xs text-muted">Angka dihitung dari transaksi bulan berjalan. Kategori terpopuler di bawah mencakup semua periode.</p>
+
+    <!-- Grafik & kategori -->
+    <div class="grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <section class="rounded-xl border border-hairline bg-surface p-5 sm:p-6 lg:col-span-2" aria-label="Grafik arus kas">
+            <div class="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                    <h2 class="text-base font-bold text-ink">Arus kas 6 bulan terakhir</h2>
+                    <p class="mt-0.5 text-sm text-muted">Pemasukan dan pengeluaran per bulan</p>
+                </div>
+                <div class="flex items-center gap-4 text-xs font-medium text-muted">
+                    <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-[3px] bg-cash" aria-hidden="true"></span>Pemasukan</span>
+                    <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-[3px] bg-expense" aria-hidden="true"></span>Pengeluaran</span>
+                </div>
+            </div>
+
+            <div class="mt-6 grid h-44 grid-cols-6 items-end gap-2 border-b border-hairline sm:gap-3" role="img" aria-label="Grafik batang pemasukan dan pengeluaran enam bulan terakhir">
+                @foreach ($monthly as $row)
+                    <div class="flex h-full items-end justify-center gap-1">
+                        <div class="w-3 rounded-t-[3px] bg-cash sm:w-4" style="height: {{ $row['income_height'] }}%" title="Pemasukan {{ $row['label'] }}: Rp {{ number_format($row['income'], 0, ',', '.') }}"></div>
+                        <div class="w-3 rounded-t-[3px] bg-expense sm:w-4" style="height: {{ $row['expense_height'] }}%" title="Pengeluaran {{ $row['label'] }}: Rp {{ number_format($row['expense'], 0, ',', '.') }}"></div>
+                    </div>
+                @endforeach
+            </div>
+            <div class="mt-2 grid grid-cols-6 gap-2 text-center text-xs text-muted sm:gap-3">
+                @foreach ($monthly as $row)
+                    <span>{{ $row['label'] }}</span>
+                @endforeach
+            </div>
+        </section>
+
+        <section class="rounded-xl border border-hairline bg-surface p-5 sm:p-6" aria-label="Kategori pengeluaran teratas">
+            <h2 class="text-base font-bold text-ink">Kategori pengeluaran teratas</h2>
+            <p class="mt-0.5 text-sm text-muted">Lima kategori terbesar, semua periode</p>
+
+            @forelse ($topCategories as $category)
+                <div class="mt-5">
+                    <div class="flex items-baseline justify-between gap-3">
+                        <span class="text-sm font-medium text-ink">{{ $category['name'] }}</span>
+                        <span class="text-sm tabular-nums text-muted"><span class="font-semibold text-ink">{{ number_format($category['percent'], 1, ',', '.') }}%</span> · Rp {{ number_format($category['total'], 0, ',', '.') }}</span>
+                    </div>
+                    <div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-raised">
+                        <div class="h-full rounded-full bg-cash" style="width: {{ $category['percent'] }}%"></div>
                     </div>
                 </div>
-                <p class="text-3xl font-bold mb-1">Rp 5.2M</p>
-                <p class="text-sm text-green-400">+12% dari bulan lalu</p>
-            </div>
-        </div>
-
-        <!-- Card 2 -->
-        <div class="group relative overflow-hidden rounded-xl bg-gradient-to-br from-gray-800 to-gray-900 border border-gray-700 hover:border-indigo-500/50 p-6 transition-all hover:shadow-lg hover:shadow-indigo-500/10">
-            <div class="absolute inset-0 bg-gradient-to-r from-indigo-500/5 to-purple-500/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
-            <div class="relative">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-sm font-medium text-gray-400">Total Pengeluaran</h3>
-                    <div class="h-10 w-10 rounded-lg bg-indigo-500/20 flex items-center justify-center">
-                        <svg class="h-6 w-6 text-indigo-500" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                        </svg>
-                    </div>
-                </div>
-                <p class="text-3xl font-bold mb-1">Rp 3.1M</p>
-                <p class="text-sm text-red-400">+5% dari bulan lalu</p>
-            </div>
-        </div>
-
-        <!-- Card 3 -->
-        <div class="group relative overflow-hidden rounded-xl bg-gradient-to-br from-gray-800 to-gray-900 border border-gray-700 hover:border-green-500/50 p-6 transition-all hover:shadow-lg hover:shadow-green-500/10">
-            <div class="absolute inset-0 bg-gradient-to-r from-green-500/5 to-emerald-500/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
-            <div class="relative">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-sm font-medium text-gray-400">Laba Bersih</h3>
-                    <div class="h-10 w-10 rounded-lg bg-green-500/20 flex items-center justify-center">
-                        <svg class="h-6 w-6 text-green-500" fill="currentColor" viewBox="0 0 20 20">
-                            <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd" />
-                        </svg>
-                    </div>
-                </div>
-                <p class="text-3xl font-bold mb-1">Rp 2.1M</p>
-                <p class="text-sm text-green-400">+8% dari bulan lalu</p>
-            </div>
-        </div>
-
-        <!-- Card 4 -->
-        <div class="group relative overflow-hidden rounded-xl bg-gradient-to-br from-gray-800 to-gray-900 border border-gray-700 hover:border-purple-500/50 p-6 transition-all hover:shadow-lg hover:shadow-purple-500/10">
-            <div class="absolute inset-0 bg-gradient-to-r from-purple-500/5 to-pink-500/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
-            <div class="relative">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-sm font-medium text-gray-400">Margin Laba</h3>
-                    <div class="h-10 w-10 rounded-lg bg-purple-500/20 flex items-center justify-center">
-                        <svg class="h-6 w-6 text-purple-500" fill="currentColor" viewBox="0 0 20 20">
-                            <path d="M2 11a1 1 0 011-1h2a1 1 0 011 1v5a1 1 0 01-1 1H3a1 1 0 01-1-1v-5zM8 7a1 1 0 011-1h2a1 1 0 011 1v9a1 1 0 01-1 1H9a1 1 0 01-1-1V7zM14 4a1 1 0 011-1h2a1 1 0 011 1v12a1 1 0 01-1 1h-2a1 1 0 01-1-1V4z" />
-                        </svg>
-                    </div>
-                </div>
-                <p class="text-3xl font-bold mb-1">40.4%</p>
-                <p class="text-sm text-blue-400">+2% dari bulan lalu</p>
-            </div>
-        </div>
+            @empty
+                <p class="mt-5 text-sm text-muted">Belum ada pengeluaran tercatat. Catat transaksi pertama Anda untuk melihat kategori terbesar di sini.</p>
+            @endforelse
+        </section>
     </div>
-</div>
 
-<!-- Charts Section -->
-<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12">
-    <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- Revenue Chart -->
-        <div class="lg:col-span-2 rounded-xl bg-gradient-to-br from-gray-800 to-gray-900 border border-gray-700 p-6">
-            <div class="mb-6">
-                <h2 class="text-lg font-bold text-white mb-2">Grafik Pendapatan Bulanan</h2>
-                <p class="text-sm text-gray-400">Trend pendapatan selama 6 bulan terakhir</p>
-            </div>
-            <div class="h-64 bg-gray-900/50 rounded-lg flex items-center justify-center border border-gray-700/50">
-                <div class="text-center">
-                    <svg class="h-16 w-16 text-gray-600 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
-                    </svg>
-                    <p class="text-gray-400">Chart akan ditampilkan di sini</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Top Categories -->
-        <div class="rounded-xl bg-gradient-to-br from-gray-800 to-gray-900 border border-gray-700 p-6">
-            <div class="mb-6">
-                <h2 class="text-lg font-bold text-white mb-2">Kategori Terpopuler</h2>
-                <p class="text-sm text-gray-400">Top 5 kategori pengeluaran</p>
-            </div>
-            <div class="space-y-4">
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center space-x-3">
-                        <div class="w-2 h-8 bg-gradient-to-t from-blue-500 to-blue-400 rounded-full"></div>
-                        <span class="text-sm text-gray-300">Operasional</span>
-                    </div>
-                    <span class="text-sm font-semibold text-white">35%</span>
-                </div>
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center space-x-3">
-                        <div class="w-2 h-8 bg-gradient-to-t from-indigo-500 to-indigo-400 rounded-full"></div>
-                        <span class="text-sm text-gray-300">Marketing</span>
-                    </div>
-                    <span class="text-sm font-semibold text-white">25%</span>
-                </div>
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center space-x-3">
-                        <div class="w-2 h-8 bg-gradient-to-t from-purple-500 to-purple-400 rounded-full"></div>
-                        <span class="text-sm text-gray-300">IT & Software</span>
-                    </div>
-                    <span class="text-sm font-semibold text-white">20%</span>
-                </div>
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center space-x-3">
-                        <div class="w-2 h-8 bg-gradient-to-t from-green-500 to-green-400 rounded-full"></div>
-                        <span class="text-sm text-gray-300">HR & Payroll</span>
-                    </div>
-                    <span class="text-sm font-semibold text-white">15%</span>
-                </div>
-                <div class="flex items-center justify-between">
-                    <div class="flex items-center space-x-3">
-                        <div class="w-2 h-8 bg-gradient-to-t from-pink-500 to-pink-400 rounded-full"></div>
-                        <span class="text-sm text-gray-300">Lainnya</span>
-                    </div>
-                    <span class="text-sm font-semibold text-white">5%</span>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
-<!-- Recent Transactions -->
-<div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8 py-12">
-    <div class="rounded-xl bg-gradient-to-br from-gray-800 to-gray-900 border border-gray-700 p-6">
-        <div class="mb-6 flex items-center justify-between">
+    <!-- Transaksi terbaru -->
+    <section class="rounded-xl border border-hairline bg-surface p-5 sm:p-6" aria-label="Transaksi terbaru">
+        <div class="flex items-center justify-between gap-3">
             <div>
-                <h2 class="text-lg font-bold text-white mb-2">Transaksi Terbaru</h2>
-                <p class="text-sm text-gray-400">Riwayat 10 transaksi terbaru</p>
+                <h2 class="text-base font-bold text-ink">Transaksi terbaru</h2>
+                <p class="mt-0.5 text-sm text-muted">10 transaksi terakhir</p>
             </div>
-            <a href="{{ route('transactions.index') }}" class="text-sm text-blue-400 hover:text-blue-300 font-medium">Lihat Semua →</a>
+            <a href="{{ route('transactions.index') }}" class="text-sm font-semibold text-cash hover:underline">Lihat semua</a>
         </div>
-        <div class="overflow-x-auto">
-            <table class="w-full">
-                <thead>
-                    <tr class="border-b border-gray-700">
-                        <th class="px-4 py-3 text-left text-sm font-semibold text-gray-400">Tanggal</th>
-                        <th class="px-4 py-3 text-left text-sm font-semibold text-gray-400">Deskripsi</th>
-                        <th class="px-4 py-3 text-left text-sm font-semibold text-gray-400">Kategori</th>
-                        <th class="px-4 py-3 text-left text-sm font-semibold text-gray-400">Jumlah</th>
-                        <th class="px-4 py-3 text-left text-sm font-semibold text-gray-400">Status</th>
-                    </tr>
-                </thead>
-                <tbody class="divide-y divide-gray-700">
-                    <tr class="hover:bg-gray-700/30 transition-colors">
-                        <td class="px-4 py-3 text-sm text-gray-300">20 Nov 2024</td>
-                        <td class="px-4 py-3 text-sm text-gray-300">Pembayaran Supplier</td>
-                        <td class="px-4 py-3 text-sm"><span class="px-3 py-1 rounded-full text-xs bg-blue-500/20 text-blue-400">Operasional</span></td>
-                        <td class="px-4 py-3 text-sm font-semibold text-red-400">- Rp 500K</td>
-                        <td class="px-4 py-3 text-sm"><span class="px-3 py-1 rounded-full text-xs bg-green-500/20 text-green-400">Terselesaikan</span></td>
-                    </tr>
-                    <tr class="hover:bg-gray-700/30 transition-colors">
-                        <td class="px-4 py-3 text-sm text-gray-300">19 Nov 2024</td>
-                        <td class="px-4 py-3 text-sm text-gray-300">Penerimaan Penjualan</td>
-                        <td class="px-4 py-3 text-sm"><span class="px-3 py-1 rounded-full text-xs bg-green-500/20 text-green-400">Pendapatan</span></td>
-                        <td class="px-4 py-3 text-sm font-semibold text-green-400">+ Rp 2.5M</td>
-                        <td class="px-4 py-3 text-sm"><span class="px-3 py-1 rounded-full text-xs bg-green-500/20 text-green-400">Terselesaikan</span></td>
-                    </tr>
-                    <tr class="hover:bg-gray-700/30 transition-colors">
-                        <td class="px-4 py-3 text-sm text-gray-300">18 Nov 2024</td>
-                        <td class="px-4 py-3 text-sm text-gray-300">Gaji Karyawan</td>
-                        <td class="px-4 py-3 text-sm"><span class="px-3 py-1 rounded-full text-xs bg-purple-500/20 text-purple-400">HR</span></td>
-                        <td class="px-4 py-3 text-sm font-semibold text-red-400">- Rp 1.2M</td>
-                        <td class="px-4 py-3 text-sm"><span class="px-3 py-1 rounded-full text-xs bg-green-500/20 text-green-400">Terselesaikan</span></td>
-                    </tr>
-                    <tr class="hover:bg-gray-700/30 transition-colors">
-                        <td class="px-4 py-3 text-sm text-gray-300">17 Nov 2024</td>
-                        <td class="px-4 py-3 text-sm text-gray-300">Kampanye Marketing</td>
-                        <td class="px-4 py-3 text-sm"><span class="px-3 py-1 rounded-full text-xs bg-pink-500/20 text-pink-400">Marketing</span></td>
-                        <td class="px-4 py-3 text-sm font-semibold text-red-400">- Rp 300K</td>
-                        <td class="px-4 py-3 text-sm"><span class="px-3 py-1 rounded-full text-xs bg-yellow-500/20 text-yellow-400">Pending</span></td>
-                    </tr>
-                </tbody>
-            </table>
-        </div>
-    </div>
+
+        @forelse ($recentTransactions as $transaction)
+            @if ($loop->first)
+                <div class="mt-4 overflow-x-auto">
+                    <table class="w-full min-w-[560px]">
+                        <thead>
+                            <tr class="border-b border-hairline">
+                                <th class="pb-3 pr-4 text-left text-sm font-medium text-muted">Tanggal</th>
+                                <th class="pb-3 pr-4 text-left text-sm font-medium text-muted">Deskripsi</th>
+                                <th class="pb-3 pr-4 text-left text-sm font-medium text-muted">Kategori</th>
+                                <th class="pb-3 pr-4 text-right text-sm font-medium text-muted">Jumlah</th>
+                                <th class="pb-3 text-left text-sm font-medium text-muted">Status</th>
+                            </tr>
+                        </thead>
+                        <tbody class="divide-y divide-hairline">
+            @endif
+            <tr>
+                <td class="whitespace-nowrap py-3.5 pr-4 text-sm tabular-nums text-muted">{{ $transaction->date->translatedFormat('d M Y') }}</td>
+                <td class="py-3.5 pr-4 text-sm font-medium text-ink">{{ $transaction->description }}</td>
+                <td class="py-3.5 pr-4 text-sm text-muted">{{ $transaction->category?->name ?? 'Lainnya' }}</td>
+                <td class="whitespace-nowrap py-3.5 pr-4 text-right text-sm font-semibold tabular-nums {{ $transaction->isIncome() ? 'text-cash' : 'text-expense' }}">{{ $transaction->isIncome() ? '+' : '-' }} Rp {{ number_format((float) $transaction->amount, 0, ',', '.') }}</td>
+                <td class="whitespace-nowrap py-3.5 text-sm">
+                    @if ($transaction->status === 'pending')
+                        <span class="inline-flex items-center gap-1.5 font-medium text-warn"><span class="h-1.5 w-1.5 rounded-full bg-warn" aria-hidden="true"></span>Pending</span>
+                    @else
+                        <span class="inline-flex items-center gap-1.5 font-medium text-cash"><span class="h-1.5 w-1.5 rounded-full bg-cash" aria-hidden="true"></span>Terselesaikan</span>
+                    @endif
+                </td>
+            </tr>
+            @if ($loop->last)
+                        </tbody>
+                    </table>
+                </div>
+            @endif
+        @empty
+            <div class="py-10 text-center">
+                <p class="font-medium text-ink">Belum ada transaksi</p>
+                <p class="mx-auto mt-1 max-w-sm text-sm text-muted">Catat pemasukan atau pengeluaran pertama Anda agar saldo dan grafik mulai terbentuk di sini.</p>
+                <a href="{{ route('transactions.index') }}" class="mt-4 inline-block rounded-lg bg-cash px-5 py-2.5 text-sm font-semibold text-cash-ink hover:bg-cash-hover">Catat transaksi</a>
+            </div>
+        @endforelse
+    </section>
 </div>
-
-<!-- Footer -->
-<footer class="border-t border-gray-700 mt-16 py-8">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="flex flex-col md:flex-row items-center justify-between gap-4">
-            <p class="text-sm text-gray-400">© 2024 Keuangan Monitor. All rights reserved.</p>
-            <div class="flex items-center space-x-6">
-                <a href="#" class="text-sm text-gray-400 hover:text-white transition-colors">Privacy Policy</a>
-                <a href="#" class="text-sm text-gray-400 hover:text-white transition-colors">Terms of Service</a>
-                <a href="#" class="text-sm text-gray-400 hover:text-white transition-colors">Contact</a>
-            </div>
-        </div>
-    </div>
-</footer>
-
-</body>
-</html>
+@endsection

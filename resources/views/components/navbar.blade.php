@@ -1,60 +1,61 @@
 <!-- Navigation -->
-<nav class="sticky top-0 z-50 bg-gray-800/80 backdrop-blur-md border-b border-gray-700">
-    <div class="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <div class="flex h-16 items-center justify-between">
-            <!-- Logo -->
-            <a href="{{ route('dashboard') }}" class="flex items-center space-x-3 hover:opacity-80 transition-opacity">
-                <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-gradient-to-br from-blue-500 to-indigo-600">
-                    <svg class="h-6 w-6 text-white" fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd" d="M4 4a2 2 0 00-2 2v4a2 2 0 002 2V6h10a2 2 0 00-2-2H4zm2 6a2 2 0 012-2h8a2 2 0 012 2v4a2 2 0 01-2 2H8a2 2 0 01-2-2v-4zm6 4a2 2 0 100-4 2 2 0 000 4z" clip-rule="evenodd" />
-                    </svg>
-                </div>
-                <span class="text-xl font-bold bg-gradient-to-r from-blue-400 to-indigo-500 bg-clip-text text-transparent hidden sm:inline">Monitoring Keuangan</span>
+<div class="sticky top-3 z-50 px-3 pt-3 sm:px-4 sm:pt-4">
+    <nav aria-label="Navigasi utama" class="mx-auto max-w-6xl overflow-hidden rounded-xl border border-hairline bg-surface/90 shadow-lg shadow-black/5 backdrop-blur">
+    <div class="px-4 sm:px-6">
+        <div class="flex h-16 items-center justify-between gap-3">
+            <!-- Brand -->
+            <a href="{{ route('dashboard') }}" class="flex items-center gap-2.5 rounded-md">
+                <span class="flex h-9 w-9 items-center justify-center rounded-md bg-cash text-sm font-extrabold text-cash-ink" aria-hidden="true">MK</span>
+                <span class="hidden text-base font-bold tracking-tight text-ink sm:inline">MonitoringKeuangan</span>
             </a>
 
             <!-- Menu Desktop -->
-            <div class="hidden md:flex items-center space-x-1">
-                <a href="{{ route('dashboard') }}" class="px-4 py-2 rounded-lg text-sm font-medium {{ request()->routeIs('dashboard') ? 'text-blue-400 bg-blue-950/30' : 'text-gray-400 hover:text-white hover:bg-gray-700/30' }} transition-colors">Dashboard</a>
-                <a href="{{ route('transactions.index') }}" class="px-4 py-2 rounded-lg text-sm font-medium {{ request()->routeIs('transactions.*') ? 'text-blue-400 bg-blue-950/30' : 'text-gray-400 hover:text-white hover:bg-gray-700/30' }} transition-colors">Transaksi</a>
-                <a href="{{ route('reports.index') }}" class="px-4 py-2 rounded-lg text-sm font-medium {{ request()->routeIs('reports.*') ? 'text-blue-400 bg-blue-950/30' : 'text-gray-400 hover:text-white hover:bg-gray-700/30' }} transition-colors">Laporan</a>
+            <div class="hidden items-center gap-1 md:flex">
+                <a href="{{ route('dashboard') }}" class="rounded-md px-3 py-2 text-sm {{ request()->routeIs('dashboard') ? 'bg-cash-soft font-semibold text-cash' : 'text-muted hover:bg-raised hover:text-ink' }}">Dashboard</a>
+                <a href="{{ route('transactions.index') }}" class="rounded-md px-3 py-2 text-sm {{ request()->routeIs('transactions.*') ? 'bg-cash-soft font-semibold text-cash' : 'text-muted hover:bg-raised hover:text-ink' }}">Transaksi</a>
+                <a href="{{ route('reports.index') }}" class="rounded-md px-3 py-2 text-sm {{ request()->routeIs('reports.*') ? 'bg-cash-soft font-semibold text-cash' : 'text-muted hover:bg-raised hover:text-ink' }}">Laporan</a>
             </div>
 
-            <!-- User Profile & Logout -->
-            <div class="flex items-center space-x-4">
-                <button class="hidden md:flex p-2 text-gray-400 hover:text-white hover:bg-gray-700/30 rounded-lg transition-colors" title="Notifikasi">
-                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                    </svg>
-                </button>
-                <div class="flex items-center space-x-3">
-                    <div class="hidden md:flex flex-col items-end">
-                        <p class="text-sm font-medium">Admin User</p>
-                        <p class="text-xs text-gray-400">administrator</p>
+            @auth
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <!-- Toggle tema -->
+                    <button id="theme-toggle" type="button" aria-label="Ganti tema terang atau gelap" aria-pressed="false" class="rounded-md p-2 text-muted hover:bg-raised hover:text-ink">
+                        <svg class="h-5 w-5 dark:hidden" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M21.752 15.002A9.718 9.718 0 0118 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 003 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 009.002-5.998z" /></svg>
+                        <svg class="hidden h-5 w-5 dark:block" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2.25m6.364.386l-1.591 1.591M21 12h-2.25m-.386 6.364l-1.591-1.591M12 18.75V21m-4.773-4.227l-1.591 1.591M5.25 12H3m4.227-4.773L5.636 5.636M15.75 12a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0z" /></svg>
+                    </button>
+
+                    <div class="hidden flex-col items-end md:flex">
+                        <p class="text-sm font-semibold leading-tight text-ink">{{ auth()->user()->name }}</p>
+                        <p class="text-xs leading-tight text-muted">{{ auth()->user()->email }}</p>
                     </div>
-                    <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=128&h=128&fit=crop&crop=faces" alt="User" class="h-9 w-9 rounded-full border-2 border-blue-500/30">
-                </div>
-                <a href="{{ route('login') }}" class="hidden md:block px-4 py-2 text-sm font-medium text-gray-400 hover:text-white hover:bg-gray-700/30 rounded-lg transition-colors" title="Logout">
-                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clip-rule="evenodd" />
-                    </svg>
-                </a>
-            </div>
+                    <span class="flex h-9 w-9 items-center justify-center rounded-full bg-cash-soft text-xs font-bold text-cash ring-1 ring-hairline" title="{{ auth()->user()->name }}" aria-hidden="true">
+                        {{ collect(explode(' ', auth()->user()->name))->take(2)->map(fn ($word) => strtoupper(substr($word, 0, 1)))->implode('') }}
+                    </span>
 
-            <!-- Mobile Menu Button -->
-            <div class="md:hidden flex items-center space-x-2">
-                <a href="{{ route('login') }}" class="p-2 text-gray-400 hover:text-white hover:bg-gray-700/30 rounded-lg transition-colors">
-                    <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
-                        <path fill-rule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clip-rule="evenodd" />
-                    </svg>
-                </a>
-            </div>
+                    <form method="POST" action="{{ route('logout') }}" class="hidden md:block">
+                        @csrf
+                        <button type="submit" class="rounded-md p-2 text-muted hover:bg-raised hover:text-expense" title="Keluar" aria-label="Keluar">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" /></svg>
+                        </button>
+                    </form>
+
+                    <!-- Logout mobile -->
+                    <form method="POST" action="{{ route('logout') }}" class="md:hidden">
+                        @csrf
+                        <button type="submit" class="rounded-md p-2 text-muted hover:bg-raised hover:text-expense" title="Keluar" aria-label="Keluar">
+                            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6a2.25 2.25 0 00-2.25 2.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15m3 0l3-3m0 0l-3-3m3 3H9" /></svg>
+                        </button>
+                    </form>
+                </div>
+            @endauth
         </div>
 
-        <!-- Mobile Menu -->
-        <div class="md:hidden pb-3 pt-2 space-y-1 border-t border-gray-700">
-            <a href="{{ route('dashboard') }}" class="block px-4 py-2 rounded-lg text-sm font-medium {{ request()->routeIs('dashboard') ? 'text-blue-400 bg-blue-950/30' : 'text-gray-400 hover:text-white hover:bg-gray-700/30' }} transition-colors">Dashboard</a>
-            <a href="{{ route('transactions.index') }}" class="block px-4 py-2 rounded-lg text-sm font-medium {{ request()->routeIs('transactions.*') ? 'text-blue-400 bg-blue-950/30' : 'text-gray-400 hover:text-white hover:bg-gray-700/30' }} transition-colors">Transaksi</a>
-            <a href="{{ route('reports.index') }}" class="block px-4 py-2 rounded-lg text-sm font-medium {{ request()->routeIs('reports.*') ? 'text-blue-400 bg-blue-950/30' : 'text-gray-400 hover:text-white hover:bg-gray-700/30' }} transition-colors">Laporan</a>
+        <!-- Menu Mobile -->
+        <div class="flex gap-1 border-t border-hairline py-2 md:hidden">
+            <a href="{{ route('dashboard') }}" class="rounded-md px-3 py-2 text-sm {{ request()->routeIs('dashboard') ? 'bg-cash-soft font-semibold text-cash' : 'text-muted hover:text-ink' }}">Dashboard</a>
+            <a href="{{ route('transactions.index') }}" class="rounded-md px-3 py-2 text-sm {{ request()->routeIs('transactions.*') ? 'bg-cash-soft font-semibold text-cash' : 'text-muted hover:text-ink' }}">Transaksi</a>
+            <a href="{{ route('reports.index') }}" class="rounded-md px-3 py-2 text-sm {{ request()->routeIs('reports.*') ? 'bg-cash-soft font-semibold text-cash' : 'text-muted hover:text-ink' }}">Laporan</a>
         </div>
     </div>
-</nav>
+    </nav>
+</div>

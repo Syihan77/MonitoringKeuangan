@@ -5,7 +5,121 @@
 @source '../**/*.blade.php';
 @source '../**/*.js';
 
-@theme {
-    --font-sans: 'Instrument Sans', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
-        'Segoe UI Symbol', 'Noto Color Emoji';
+/* Dark mode mengikuti class `.dark` pada <html> (disetel script di <head> layout). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+    color-scheme: light;
+
+    --bg-canvas: #f8f7f4;
+    --bg-surface: #ffffff;
+    --bg-surface-2: #f2f0f9;
+    --border-hairline: #e3e0ee;
+
+    --text-primary: #191724;
+    --text-muted: #66627a;
+
+    --accent-cash: #5829b8;
+    --accent-cash-hover: #471e99;
+    --accent-cash-soft: #efeafd;
+    --accent-cash-ink: #ffffff;
+    --accent-expense: #b3402a;
+    --accent-expense-soft: #f8e9e4;
+    --accent-warn: #a05a08;
+    --accent-warn-soft: #f7eed9;
+}
+
+.dark {
+    color-scheme: dark;
+
+    --bg-canvas: #121118;
+    --bg-surface: #191822;
+    --bg-surface-2: #211f2d;
+    --border-hairline: #2a2838;
+
+    --text-primary: #eceaf4;
+    --text-muted: #a8a4bc;
+
+    --accent-cash: #9f7aea;
+    --accent-cash-hover: #b794f4;
+    --accent-cash-soft: #241b38;
+    --accent-cash-ink: #17102b;
+    --accent-expense: #e07b5c;
+    --accent-expense-soft: #38241e;
+    --accent-warn: #e3a854;
+    --accent-warn-soft: #372c18;
+}
+
+@theme inline {
+    --color-canvas: var(--bg-canvas);
+    --color-surface: var(--bg-surface);
+    --color-raised: var(--bg-surface-2);
+    --color-hairline: var(--border-hairline);
+    --color-ink: var(--text-primary);
+    --color-muted: var(--text-muted);
+    --color-cash: var(--accent-cash);
+    --color-cash-hover: var(--accent-cash-hover);
+    --color-cash-soft: var(--accent-cash-soft);
+    --color-cash-ink: var(--accent-cash-ink);
+    --color-expense: var(--accent-expense);
+    --color-expense-soft: var(--accent-expense-soft);
+    --color-warn: var(--accent-warn);
+    --color-warn-soft: var(--accent-warn-soft);
+
+    --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+}
+
+html {
+    background-color: var(--bg-canvas);
+}
+
+[x-cloak] {
+    display: none !important;
+}
+
+::selection {
+    background-color: var(--accent-cash-soft);
+}
+
+:focus-visible {
+    outline: 2px solid var(--accent-cash);
+    outline-offset: 2px;
+}
+
+/* Scrollbar mengikuti tema (termasuk area scroll pada modal). */
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-hairline) transparent;
+}
+
+*::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+*::-webkit-scrollbar-thumb {
+    background-color: var(--border-hairline);
+    border-radius: 999px;
+}
+
+/* Input angka tanpa spinner bawaan browser. */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
+input[type="number"] {
+    -moz-appearance: textfield;
+    appearance: textfield;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }
